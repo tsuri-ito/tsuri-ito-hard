@@ -275,10 +275,9 @@ void setup() {
 
 void loop() {
   static uint32_t lastSend = 0, lastPrint = 0, lastImu = 0;
-  static uint32_t prevStartUs = 0;
+  static uint32_t prevEndUs = 0;
   uint32_t startUs = micros();
-  uint32_t gapUs = prevStartUs ? startUs - prevStartUs : 0;   // time since the previous loop() began
-  prevStartUs = startUs;
+  uint32_t gapUs = prevEndUs ? startUs - prevEndUs : 0;   // time outside loop() since the previous one ended
   if (gapUs > gapMaxUs) gapMaxUs = gapUs;
   memset(secLoopUs, 0, sizeof(secLoopUs));
   loops++;
@@ -339,7 +338,7 @@ void loop() {
                   (unsigned long)sent, pkt.quat[0], pkt.quat[1], pkt.quat[2], pkt.quat[3], pkt.buttons,
                   (pkt.buttons & BTN_TRIGGER) != 0, (pkt.buttons & BTN_CALIB) != 0, ledMode, ledOnMs, ledOffMs,
                   (unsigned long)ledCmds);
-    // max ms per section in the last second; gap = longest time between two loop() starts
+    // max ms per section in the last second; gap = longest time spent outside loop()
     Serial.printf("  diag up=%lus loops/s=%lu gapMax=%lums serial=%lu imu=%lu send=%lu init=%lu print=%lu sendFail=%lu stalls=%lu worst=%lums(%s @%lus) heap=%lu\n",
                   (unsigned long)(now / 1000), (unsigned long)loops, (unsigned long)(gapMaxUs / 1000),
                   (unsigned long)(secMaxUs[SEC_SER] / 1000), (unsigned long)(secMaxUs[SEC_IMU] / 1000),
@@ -356,7 +355,8 @@ void loop() {
   }
 
   // stall check: this loop's own time, and the gap before it (time spent outside loop())
-  uint32_t bodyUs = micros() - startUs;
+  uint32_t endUs = micros();
+  uint32_t bodyUs = endUs - startUs;
   uint32_t longest = bodyUs > gapUs ? bodyUs : gapUs;
   if (longest >= STALL_MS * 1000) {
     uint8_t sec = SEC_N;
@@ -373,4 +373,5 @@ void loop() {
                   (unsigned long)(secLoopUs[SEC_SEND] / 1000), (unsigned long)(secLoopUs[SEC_INIT] / 1000),
                   (unsigned long)(secLoopUs[SEC_PRINT] / 1000));
   }
+  prevEndUs = micros();   // the STALL print itself is not counted as gap
 }
