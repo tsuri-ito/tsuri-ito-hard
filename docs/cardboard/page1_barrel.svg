@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+<style>.cut{fill:none;stroke:#000;stroke-width:0.4}.fold{fill:none;stroke:#06c;stroke-width:0.3;stroke-dasharray:3 2}.ref{fill:none;stroke:#999;stroke-width:0.25;stroke-dasharray:1 1}.t{font:4px sans-serif;fill:#333}.s{font:3px sans-serif;fill:#666}</style>
+<path class="cut" d="M38,30 L258,30 L258,60 L278,60 L278,120 L258,120 L258,150 L38,150 L38,120 L18,120 L18,60 L38,60 z"/>
+<line x1="38" y1="60" x2="48" y2="60" class="cut"/>
+<line x1="248" y1="60" x2="258" y2="60" class="cut"/>
+<line x1="38" y1="120" x2="48" y2="120" class="cut"/>
+<line x1="248" y1="120" x2="258" y2="120" class="cut"/>
+<line x1="48" y1="60" x2="248" y2="60" class="fold"/>
+<line x1="48" y1="120" x2="248" y2="120" class="fold"/>
+<line x1="48" y1="60" x2="48" y2="120" class="fold"/>
+<line x1="248" y1="60" x2="248" y2="120" class="fold"/>
+<line x1="48" y1="30" x2="48" y2="60" class="fold"/>
+<line x1="248" y1="30" x2="248" y2="60" class="fold"/>
+<line x1="48" y1="120" x2="48" y2="150" class="fold"/>
+<line x1="248" y1="120" x2="248" y2="150" class="fold"/>
+<text x="39" y="35" class="s">tab</text>
+<text x="249" y="35" class="s">tab</text>
+<text x="53" y="46.5" class="t">SIDE (left)  - fold up</text>
+<text x="53" y="136.5" class="t">SIDE (right) - fold up</text>
+<text x="20" y="90.0" class="t">REAR</text>
+<text x="252" y="90.0" class="t">FRONT</text>
+<text x="118" y="102.0" class="t">BOTTOM (inside)</text>
+<rect x="68" y="81" width="76" height="36" class="ref"/>
+<text x="70" y="86" class="s">proto board</text>
+<text x="70" y="90" class="s">(XIAO at rear end, USB -> left side)</text>
+<rect x="63" y="75.0" width="45" height="30" class="ref"/>
+<text x="65" y="103.0" class="s">grip (outside, below)</text>
+<rect x="69" y="48" width="20" height="12" class="cut"/>
+<text x="69" y="46.5" class="s">USB notch</text>
+<text x="10" y="12" class="t">Page 1 / 2 : BARREL tray  200 x 60 x 30 mm (open top)</text>
+<line x1="10" y1="200" x2="110" y2="200" stroke="#000" stroke-width="0.5"/><line x1="10" y1="197" x2="10" y2="203" stroke="#000" stroke-width="0.5"/><line x1="110" y1="197" x2="110" y2="203" stroke="#000" stroke-width="0.5"/><text x="40" y="196" class="s">100 mm (print at 100% / check this length)</text>
+<text x="150" y="203" class="s">solid black = cut / blue dashed = fold</text>
+</svg>

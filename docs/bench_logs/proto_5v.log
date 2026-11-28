@@ -1,0 +1,8 @@
+   0.46 STAT up=3 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=0
+   1.47 STAT up=4 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=1
+   2.46 STAT up=5 reset=USB radio=on tx=5dBm i2c_ok=1 i2c_ng=19 who=0x00 btn=00 led=0
+   3.46 STAT up=6 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=1
+   4.46 STAT up=7 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=0
+   5.46 STAT up=8 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=1
+   6.46 STAT up=9 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=0
+   7.47 STAT up=10 reset=USB radio=on tx=5dBm i2c_ok=0 i2c_ng=20 who=0x00 btn=00 led=1

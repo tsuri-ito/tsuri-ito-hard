@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>はんだ付け講座</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--ink:#222;--sub:#555;--line:#ddd;--accent:#2c7be5;--ok:#2e7d32;--ng:#c62828}
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);line-height:1.7}
+main{max-width:860px;margin:auto}
+h1{font-size:24px;margin-bottom:4px}
+h2{font-size:18px;margin-top:40px;border-left:5px solid var(--accent);padding-left:8px}
+h3{font-size:15px;margin:18px 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+svg{width:100%;height:auto;display:block}
+.ok{color:var(--ok);font-weight:bold}.ng{color:var(--ng);font-weight:bold}
+.note{font-size:13px;color:var(--sub)}
+.point{background:#eef5ff;border-color:#b8d3f5}
+.warn{background:#fff4e5;border-color:#f0b35a}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #ccc;padding:5px 8px;text-align:left;vertical-align:top}th{background:#eef3fb}
+ol li,ul li{margin:4px 0}
+</style></head><body><main>
+
+<h1>はんだ付け講座：ユニバーサル基板とピンへの配線</h1>
+<p class="note">対象：XIAO・GY-521 のソケット（2.54mm 間隔のピン）に線をつなぐ作業。<b>隣のピンとくっつけない</b>ためのやり方を中心に説明します。</p>
+
+<!-- ===================================================== -->
+<h2>1. まず知っておくこと：ピンどうしのすき間は約 0.6mm</h2>
+<section>
+<svg viewBox="0 0 800 250" font-family="sans-serif">
+  <text x="20" y="22" font-size="14" font-weight="bold">基板の裏（ソケットのピンが並んでいるところ）を拡大</text>
+  <rect x="40" y="40" width="460" height="190" rx="8" fill="#c9a46b"/>
+  <!-- pads -->
+  <g>
+    <circle cx="120" cy="135" r="34" fill="#d9a441" stroke="#8a6d3b" stroke-width="2"/>
+    <circle cx="270" cy="135" r="34" fill="#d9a441" stroke="#8a6d3b" stroke-width="2"/>
+    <circle cx="420" cy="135" r="34" fill="#d9a441" stroke="#8a6d3b" stroke-width="2"/>
+    <circle cx="120" cy="135" r="12" fill="#9aa0a6"/><circle cx="270" cy="135" r="12" fill="#9aa0a6"/><circle cx="420" cy="135" r="12" fill="#9aa0a6"/>
+  </g>
+  <text x="120" y="190" font-size="12" text-anchor="middle">ピン A</text><text x="270" y="190" font-size="12" text-anchor="middle">ピン B</text><text x="420" y="190" font-size="12" text-anchor="middle">ピン C</text>
+  <!-- dims -->
+  <line x1="120" y1="70" x2="270" y2="70" stroke="#c0392b" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="195" y="64" font-size="13" text-anchor="middle" fill="#c0392b" font-weight="bold">2.54mm（中心から中心）</text>
+  <line x1="154" y1="215" x2="236" y2="215" stroke="#c0392b" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="195" y="210" font-size="12" text-anchor="middle" fill="#c0392b">すき間 約0.6〜0.9mm</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,2 L5,5 L0,8" fill="none" stroke="#c0392b" stroke-width="1.6"/></marker></defs>
+  <g font-size="13">
+    <text x="530" y="80">・銅の丸（パッド）は直径 約1.7〜2mm</text>
+    <text x="530" y="104">・隣のパッドとのすき間は 1mm もない</text>
+    <text x="530" y="128">・はんだを盛りすぎる／線の先が長い</text>
+    <text x="545" y="148">→ すぐ隣とくっつく（ショート）</text>
+    <text x="530" y="180" font-weight="bold">だから：</text>
+    <text x="530" y="202">① はんだは少なめ ② 線はむき短め</text>
+    <text x="530" y="224">③ 線は「並びと直角」の方向から</text>
+  </g>
+</svg>
+</section>
+
+<!-- ===================================================== -->
+<h2>2. 良いはんだ・悪いはんだ（横から見た図）</h2>
+<section>
+<svg viewBox="0 0 800 230" font-family="sans-serif">
+  <g transform="translate(20,20)">
+    <text x="90" y="0" font-size="13" text-anchor="middle" class="ok" fill="#2e7d32" font-weight="bold">◯ 良い（富士山型）</text>
+    <rect x="0" y="120" width="180" height="16" fill="#c9a46b"/><rect x="55" y="112" width="70" height="8" fill="#d9a441"/>
+    <rect x="84" y="40" width="12" height="130" fill="#9aa0a6"/>
+    <path d="M55,112 Q90,70 90,62 Q90,70 125,112 Z" fill="#c8ccd1" stroke="#777"/>
+    <text x="90" y="195" font-size="12" text-anchor="middle">ピンに沿って裾が広がり、</text><text x="90" y="212" font-size="12" text-anchor="middle">表面がつるっと光る</text>
+  </g>
+  <g transform="translate(280,20)">
+    <text x="90" y="0" font-size="13" text-anchor="middle" fill="#c62828" font-weight="bold">✕ 玉になる（イモはんだ）</text>
+    <rect x="0" y="120" width="180" height="16" fill="#c9a46b"/><rect x="55" y="112" width="70" height="8" fill="#d9a441"/>
+    <rect x="84" y="40" width="12" height="130" fill="#9aa0a6"/>
+    <circle cx="90" cy="88" r="24" fill="#c8ccd1" stroke="#777"/>
+    <text x="90" y="195" font-size="12" text-anchor="middle">パッドに付いていない</text><text x="90" y="212" font-size="12" text-anchor="middle">→ 温め不足。もう一度こてを当てる</text>
+  </g>
+  <g transform="translate(540,20)">
+    <text x="110" y="0" font-size="13" text-anchor="middle" fill="#c62828" font-weight="bold">✕ 隣とつながる（ブリッジ）</text>
+    <rect x="0" y="120" width="220" height="16" fill="#c9a46b"/>
+    <rect x="20" y="112" width="60" height="8" fill="#d9a441"/><rect x="140" y="112" width="60" height="8" fill="#d9a441"/>
+    <rect x="44" y="40" width="12" height="130" fill="#9aa0a6"/><rect x="164" y="40" width="12" height="130" fill="#9aa0a6"/>
+    <path d="M20,112 Q50,60 110,80 Q170,60 200,112 Z" fill="#c8ccd1" stroke="#777"/>
+    <text x="110" y="195" font-size="12" text-anchor="middle">はんだが多すぎ</text><text x="110" y="212" font-size="12" text-anchor="middle">→ 吸い取り線で取る（7章）</text>
+  </g>
+</svg>
+<h3>基本の手順（ピン1本をはんだ付けする）</h3>
+<ol>
+<li>こて先をきれいにする（濡らしたスポンジか真鍮たわしで拭く）</li>
+<li>こて先を<b>ピンとパッドの両方</b>に同時に当てて 1〜2 秒温める</li>
+<li>はんだを<b>こて先ではなく、ピンとパッドの境目</b>に当てる。溶けたら 1〜2mm だけ送る</li>
+<li>はんだを離す → こてを離す（この順番）。合計 3〜4 秒以内</li>
+<li>2〜3 秒は動かさない</li>
+</ol>
+</section>
+
+<!-- ===================================================== -->
+<h2>3. ピンに線をつなぐ方法（ここが本題）</h2>
+<section class="point">
+<p><b>結論：一番安全なのは「並びと直角の方向にある、空いている穴」を使う方法（方法1）。</b><br>
+XIAO や GY-521 はソケットに挿すので、線をつなぐのは<b>ソケットのピン（基板の裏に出ている足）</b>です。XIAO 本体やセンサーに直接はんだ付けはしません。</p>
+</section>
+
+<h3>方法1（おすすめ）：直角方向の空き穴に線を通し、短い橋でピンとつなぐ</h3>
+<section>
+<svg viewBox="0 0 800 330" font-family="sans-serif">
+  <text x="20" y="20" font-size="13" font-weight="bold">基板の裏から見た図：ソケットのピンが縦に並んでいる</text>
+  <!-- step panels -->
+  <g id="p">
+  </g>
+  <!-- panel 1 -->
+  <g transform="translate(20,40)">
+    <rect x="0" y="0" width="180" height="230" rx="6" fill="#c9a46b"/>
+    <text x="90" y="-6" font-size="12" text-anchor="middle" font-weight="bold">① 線を空き穴に挿す</text>
+    <g fill="#d9a441" stroke="#8a6d3b">
+      <circle cx="60" cy="45" r="15"/><circle cx="60" cy="115" r="15"/><circle cx="60" cy="185" r="15"/>
+      <circle cx="130" cy="45" r="15"/><circle cx="130" cy="115" r="15"/><circle cx="130" cy="185" r="15"/>
+    </g>
+    <g fill="#c8ccd1" stroke="#666"><circle cx="60" cy="45" r="9"/><circle cx="60" cy="115" r="9"/><circle cx="60" cy="185" r="9"/></g>
+    <text x="60" y="78" font-size="10" text-anchor="middle">ソケットのピン</text>
+    <path d="M178,115 L132,115" stroke="#1e88e5" stroke-width="6"/>
+    <circle cx="130" cy="115" r="4" fill="#b87333"/>
+    <text x="130" y="150" font-size="10" text-anchor="middle">空き穴</text>
+  </g>
+  <!-- panel 2 -->
+  <g transform="translate(220,40)">
+    <rect x="0" y="0" width="180" height="230" rx="6" fill="#c9a46b"/>
+    <text x="90" y="-6" font-size="12" text-anchor="middle" font-weight="bold">② 空き穴をはんだ付け</text>
+    <g fill="#d9a441" stroke="#8a6d3b">
+      <circle cx="60" cy="45" r="15"/><circle cx="60" cy="115" r="15"/><circle cx="60" cy="185" r="15"/>
+      <circle cx="130" cy="45" r="15"/><circle cx="130" cy="115" r="15"/><circle cx="130" cy="185" r="15"/>
+    </g>
+    <g fill="#c8ccd1" stroke="#666"><circle cx="60" cy="45" r="9"/><circle cx="60" cy="115" r="9"/><circle cx="60" cy="185" r="9"/></g>
+    <path d="M178,115 L132,115" stroke="#1e88e5" stroke-width="6"/>
+    <circle cx="130" cy="115" r="13" fill="#c8ccd1" stroke="#666"/>
+  </g>
+  <!-- panel 3 -->
+  <g transform="translate(420,40)">
+    <rect x="0" y="0" width="180" height="230" rx="6" fill="#c9a46b"/>
+    <text x="90" y="-6" font-size="12" text-anchor="middle" font-weight="bold">③ ピンとの間に橋をかける</text>
+    <g fill="#d9a441" stroke="#8a6d3b">
+      <circle cx="60" cy="45" r="15"/><circle cx="60" cy="115" r="15"/><circle cx="60" cy="185" r="15"/>
+      <circle cx="130" cy="45" r="15"/><circle cx="130" cy="115" r="15"/><circle cx="130" cy="185" r="15"/>
+    </g>
+    <g fill="#c8ccd1" stroke="#666"><circle cx="60" cy="45" r="9"/><circle cx="60" cy="185" r="9"/></g>
+    <path d="M178,115 L132,115" stroke="#1e88e5" stroke-width="6"/>
+    <rect x="50" y="103" width="92" height="24" rx="12" fill="#c8ccd1" stroke="#666"/>
+    <text x="96" y="160" font-size="10" text-anchor="middle">横（直角方向）にだけ</text><text x="96" y="173" font-size="10" text-anchor="middle">はんだを伸ばす</text>
+  </g>
+  <!-- panel 4 -->
+  <g transform="translate(620,40)">
+    <rect x="0" y="0" width="170" height="230" rx="6" fill="#fff" stroke="#ccc"/>
+    <text x="85" y="-6" font-size="12" text-anchor="middle" font-weight="bold">なぜ安全？</text>
+    <g font-size="11"><text x="10" y="30">・線の先は「空き穴」の中</text><text x="22" y="46">にあり、隣のピンから遠い</text>
+    <text x="10" y="76">・はんだを伸ばすのは</text><text x="22" y="92">ピン→空き穴の1方向だけ</text>
+    <text x="10" y="122">・上下（並びの方向）には</text><text x="22" y="138">何も近づかない</text>
+    <text x="10" y="168">・ピンのはんだは</text><text x="22" y="184">いじらずに済む</text></g>
+  </g>
+  <text x="20" y="300" font-size="12">※ 橋のかわりに、空き穴に通した線の先を 2〜3mm 残して、ピンの方へ倒してはんだ付けしてもよい（さらに確実）。</text>
+  <text x="20" y="320" font-size="12">※ 「直角方向の空き穴」：XIAO の左列 (2,y) なら (3,y) か (1,y)、右列 (8,y) なら (9,y) か (7,y)、GY-521 の (x,2) なら (x,3)。</text>
+</svg>
+</section>
+
+<h3>方法2：ピンの足に線を沿わせてはんだ付け（足が長く残っているとき）</h3>
+<section>
+<svg viewBox="0 0 800 260" font-family="sans-serif">
+  <g transform="translate(20,20)">
+    <text x="170" y="0" font-size="13" text-anchor="middle" fill="#2e7d32" font-weight="bold">◯ 並びと直角の方向から、足に沿わせる</text>
+    <rect x="0" y="20" width="340" height="190" rx="6" fill="#c9a46b"/>
+    <g fill="#d9a441" stroke="#8a6d3b"><circle cx="110" cy="50" r="15"/><circle cx="110" cy="115" r="15"/><circle cx="110" cy="180" r="15"/></g>
+    <g fill="#9aa0a6"><circle cx="110" cy="50" r="7"/><circle cx="110" cy="180" r="7"/></g>
+    <path d="M330,115 L122,115" stroke="#1e88e5" stroke-width="6"/>
+    <path d="M150,115 L112,115" stroke="#b87333" stroke-width="3"/>
+    <ellipse cx="117" cy="115" rx="20" ry="13" fill="#c8ccd1" stroke="#666"/>
+    <text x="240" y="150" font-size="11" text-anchor="middle">むくのは 2mm だけ。先は足を越えない</text>
+  </g>
+  <g transform="translate(420,20)">
+    <text x="170" y="0" font-size="13" text-anchor="middle" fill="#c62828" font-weight="bold">✕ 並びの方向から／巻き付けすぎ</text>
+    <rect x="0" y="20" width="340" height="190" rx="6" fill="#c9a46b"/>
+    <g fill="#d9a441" stroke="#8a6d3b"><circle cx="170" cy="50" r="15"/><circle cx="170" cy="115" r="15"/><circle cx="170" cy="180" r="15"/></g>
+    <g fill="#9aa0a6"><circle cx="170" cy="115" r="7"/><circle cx="170" cy="180" r="7"/></g>
+    <path d="M170,24 L170,48" stroke="#1e88e5" stroke-width="6"/>
+    <path d="M170,48 C200,60 200,100 170,108 C140,100 150,70 176,74" fill="none" stroke="#b87333" stroke-width="3"/>
+    <ellipse cx="170" cy="78" rx="26" ry="34" fill="#c8ccd1" stroke="#c62828" stroke-width="2" opacity="0.85"/>
+    <text x="250" y="80" font-size="11" fill="#c62828">隣のピンに</text><text x="250" y="96" font-size="11" fill="#c62828">届いてしまう</text>
+  </g>
+</svg>
+<ul>
+<li>足（ピンの裏に出た部分）は、<b>切らずに 2〜3mm 残しておく</b>と、線を沿わせやすい</li>
+<li>線は<b>巻き付けない</b>。巻くと太くなって隣に近づく。沿わせるだけで十分</li>
+<li>線の先に<b>先にはんだを付けておく（予備はんだ）</b>と、当ててこてを触れるだけで付く</li>
+</ul>
+</section>
+
+<h3>方法3：同じピンに2本つなぐとき（例：XIAO の GND）</h3>
+<section>
+<svg viewBox="0 0 800 190" font-family="sans-serif">
+  <rect x="20" y="20" width="420" height="150" rx="6" fill="#c9a46b"/>
+  <g fill="#d9a441" stroke="#8a6d3b">
+    <circle cx="80" cy="95" r="15"/><circle cx="160" cy="95" r="15"/><circle cx="240" cy="95" r="15"/>
+    <circle cx="160" cy="40" r="15"/><circle cx="160" cy="150" r="15"/>
+  </g>
+  <circle cx="80" cy="95" r="7" fill="#9aa0a6"/>
+  <rect x="70" y="83" width="100" height="24" rx="12" fill="#c8ccd1" stroke="#666"/>
+  <rect x="148" y="83" width="104" height="24" rx="12" fill="#c8ccd1" stroke="#666"/>
+  <path d="M430,95 L242,95" stroke="#212121" stroke-width="6"/>
+  <path d="M160,170 L160,108" stroke="#212121" stroke-width="6"/>
+  <text x="80" y="135" font-size="11" text-anchor="middle">ピン</text>
+  <g font-size="12"><text x="470" y="55">・ピンの横の空き穴を「中継点」にする</text>
+  <text x="470" y="80">・中継点から、さらに空き穴を延長してもよい</text>
+  <text x="470" y="105">・1つのピンのまわりに線を何本も集めない</text>
+  <text x="470" y="130">・中継点どうしは、はんだの橋か</text><text x="482" y="148">短い裸線（足の切れ端）でつなぐ</text></g>
+</svg>
+</section>
+
+<!-- ===================================================== -->
+<h2>4. 隣とくっつけないためのコツ</h2>
+<section>
+<table>
+<tr><th>コツ</th><th>理由</th></tr>
+<tr><td><b>細いはんだ（φ0.6mm）</b>を使う</td><td>一度に出る量が少なく、盛りすぎにくい</td></tr>
+<tr><td><b>細めのこて先</b>（円すい・小さいマイナス形）</td><td>当てたい所だけ温められる</td></tr>
+<tr><td>線は<b>細い単線</b>（AWG26〜30）。むくのは<b>2mm</b></td><td>先が短いほど、隣に届かない</td></tr>
+<tr><td><b>線にもパッドにも先にはんだ</b>を付けておく</td><td>付けるときは当てるだけ。はんだを足さずに済む</td></tr>
+<tr><td>線は<b>並びと直角の方向</b>から持ってくる</td><td>線の先が隣のピンの方を向かない</td></tr>
+<tr><td><b>フラックス</b>（はんだ付け用の液）を少し塗る</td><td>はんだが「行きたい所」にだけ流れ、ブリッジしにくい</td></tr>
+<tr><td>練習用に<b>隣のパッドをマスキングテープで隠す</b></td><td>慣れるまでの保険。テープはこてで溶けにくい</td></tr>
+<tr><td>1か所付けるたびに<b>ルーペ／スマホのカメラで拡大</b>して見る</td><td>小さなブリッジは目では見えないことがある</td></tr>
+</table>
+</section>
+
+<!-- ===================================================== -->
+<h2>5. つないだ後の確認（テスター）</h2>
+<section>
+<svg viewBox="0 0 800 200" font-family="sans-serif">
+  <rect x="20" y="20" width="320" height="160" rx="6" fill="#c9a46b"/>
+  <g fill="#d9a441" stroke="#8a6d3b"><circle cx="100" cy="60" r="15"/><circle cx="100" cy="125" r="15"/></g>
+  <g fill="#c8ccd1" stroke="#666"><circle cx="100" cy="60" r="9"/><circle cx="100" cy="125" r="9"/></g>
+  <path d="M100,60 L210,30" stroke="#e53935" stroke-width="4"/><path d="M100,125 L210,150" stroke="#222" stroke-width="4"/>
+  <rect x="210" y="40" width="110" height="110" rx="8" fill="#ffd54f" stroke="#333"/>
+  <text x="265" y="90" font-size="13" text-anchor="middle" font-weight="bold">導通</text>
+  <text x="265" y="110" font-size="12" text-anchor="middle">モード</text>
+  <g font-size="13"><text x="370" y="50">・<b>隣どうしのピン</b>に赤と黒を当てる</text>
+  <text x="370" y="76" fill="#2e7d32">→ 鳴らない：OK</text>
+  <text x="370" y="100" fill="#c62828">→ 鳴る：ブリッジしている（GND どうし等、つながる設計の所は除く）</text>
+  <text x="370" y="130">・<b>線の両端</b>に当てる</text>
+  <text x="370" y="156" fill="#2e7d32">→ 鳴る：ちゃんとつながっている</text></g>
+</svg>
+<p class="note">特に XIAO の <b>5V–GND</b>、<b>3V3–GND</b>、GY-521 の <b>SCL–SDA</b> は必ず確認する（ここがつながると動かない・壊れる）。</p>
+</section>
+
+<!-- ===================================================== -->
+<h2>6. 失敗したとき：ブリッジの取り方</h2>
+<section>
+<svg viewBox="0 0 800 200" font-family="sans-serif">
+  <g transform="translate(20,20)">
+    <rect x="0" y="0" width="220" height="150" rx="6" fill="#c9a46b"/>
+    <g fill="#d9a441" stroke="#8a6d3b"><circle cx="70" cy="75" r="15"/><circle cx="150" cy="75" r="15"/></g>
+    <rect x="58" y="62" width="104" height="26" rx="13" fill="#c8ccd1" stroke="#666"/>
+    <text x="110" y="130" font-size="12" text-anchor="middle">① ブリッジした状態</text>
+  </g>
+  <g transform="translate(290,20)">
+    <rect x="0" y="0" width="220" height="150" rx="6" fill="#c9a46b"/>
+    <g fill="#d9a441" stroke="#8a6d3b"><circle cx="70" cy="75" r="15"/><circle cx="150" cy="75" r="15"/></g>
+    <rect x="58" y="62" width="104" height="26" rx="13" fill="#c8ccd1" stroke="#666"/>
+    <rect x="40" y="52" width="140" height="18" fill="#c87533" opacity="0.85"/>
+    <path d="M110,10 L110,52" stroke="#555" stroke-width="10"/>
+    <text x="110" y="130" font-size="12" text-anchor="middle">② 吸い取り線を当て、上からこて</text>
+  </g>
+  <g transform="translate(560,20)">
+    <rect x="0" y="0" width="220" height="150" rx="6" fill="#c9a46b"/>
+    <g fill="#d9a441" stroke="#8a6d3b"><circle cx="70" cy="75" r="15"/><circle cx="150" cy="75" r="15"/></g>
+    <g fill="#c8ccd1" stroke="#666"><circle cx="70" cy="75" r="9"/><circle cx="150" cy="75" r="9"/></g>
+    <text x="110" y="130" font-size="12" text-anchor="middle">③ はんだが吸われて離れる</text>
+  </g>
+</svg>
+<ul>
+<li>吸い取り線（銅の網）を<b>ブリッジの上に置き、こてで上から押さえて 2〜3 秒</b>。はんだが網に吸い込まれる</li>
+<li>網とこてを<b>一緒に</b>離す（網だけ残すと、はんだで基板にくっつく）</li>
+<li>小さなブリッジなら、<b>こて先をきれいにしてから、すき間をなぞる</b>だけで切れることもある</li>
+</ul>
+</section>
+
+<!-- ===================================================== -->
+<h2>7. 練習のすすめ</h2>
+<section class="warn">
+<ul>
+<li>基板は 4 枚つながっているので、<b>1 枚を練習用</b>にする</li>
+<li>ピンヘッダー（オス）を数本挿して、<b>方法1・方法2 を 5 回ずつ</b>やってみる</li>
+<li>終わったら、<b>隣どうしをテスターで確認</b>し、わざとブリッジを作って <b>吸い取り線で直す練習</b>もしておく</li>
+<li>本番の XIAO・GY-521 は、<b>ソケットに挿していない状態</b>ではんだ付けする（熱で壊さないため）</li>
+</ul>
+</section>
+
+<h2>道具</h2>
+<section>
+<table>
+<tr><th>道具</th><th>おすすめ</th></tr>
+<tr><td>はんだごて</td><td>温度調整付き（320〜350℃）、細めのこて先</td></tr>
+<tr><td>はんだ</td><td>φ0.6mm、ヤニ入り（共晶はんだなら低温で付けやすい）</td></tr>
+<tr><td>フラックス</td><td>ペンタイプが使いやすい</td></tr>
+<tr><td>吸い取り線</td><td>幅 1.5〜2mm</td></tr>
+<tr><td>線</td><td>単線 AWG26〜30（LAN ケーブルの中の線でも可）</td></tr>
+<tr><td>その他</td><td>こて台・スポンジ（または真鍮たわし）、ピンセット、ニッパー、ルーペ、テスター、マスキングテープ、換気</td></tr>
+</table>
+</section>
+
+</main></body></html>
