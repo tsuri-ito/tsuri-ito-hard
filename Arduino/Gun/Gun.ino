@@ -15,6 +15,44 @@
 #include <Wire.h>
 #include <MPU6050_6Axis_MotionApps20.h>
 #include <GunPacket.h>
+#include <Preferences.h>
+#include <esp_system.h>
+
+// --- boot / reset history (kept in NVS, survives power off) ---
+// On battery a voltage drop can reset the chip (brownout). The counts below show it later over USB.
+uint32_t bootCount = 0, brownouts = 0, crashes = 0;
+esp_reset_reason_t resetReason;
+const char* resetName(esp_reset_reason_t r) {
+  switch (r) {
+    case ESP_RST_POWERON: return "POWERON";
+    case ESP_RST_SW: return "SOFTWARE";
+    case ESP_RST_PANIC: return "PANIC";
+    case ESP_RST_INT_WDT: return "INT_WDT";
+    case ESP_RST_TASK_WDT: return "TASK_WDT";
+    case ESP_RST_WDT: return "WDT";
+    case ESP_RST_BROWNOUT: return "BROWNOUT";
+    case ESP_RST_USB: return "USB";
+    case ESP_RST_EXT: return "EXT(reset button)";
+    case ESP_RST_DEEPSLEEP: return "DEEPSLEEP";
+    default: return "OTHER";
+  }
+}
+void recordBoot() {
+  resetReason = esp_reset_reason();
+  Preferences p;
+  p.begin("gundiag", false);
+  bootCount = p.getUInt("boots", 0) + 1;
+  brownouts = p.getUInt("brown", 0) + (resetReason == ESP_RST_BROWNOUT);
+  bool crash = resetReason == ESP_RST_PANIC || resetReason == ESP_RST_INT_WDT ||
+               resetReason == ESP_RST_TASK_WDT || resetReason == ESP_RST_WDT;
+  crashes = p.getUInt("crash", 0) + crash;
+  p.putUInt("boots", bootCount);
+  p.putUInt("brown", brownouts);
+  p.putUInt("crash", crashes);
+  p.end();
+  Serial.printf("BOOT #%lu reset=%s (total brownouts=%lu crashes=%lu)\n", (unsigned long)bootCount,
+                resetName(resetReason), (unsigned long)brownouts, (unsigned long)crashes);
+}
 
 // Gun ID comes from this board's own MAC, so the same sketch can be written to every XIAO.
 // Known boards get fixed IDs; any other board gets 3. IDs must be < 4 (GunReceiver.MaxGuns).
@@ -49,6 +87,23 @@ volatile uint32_t ledCmds = 0;
 volatile bool pulseActive = false;
 volatile uint32_t pulseStart = 0;
 volatile uint16_t pulseOn = 100, pulseOff = 50;
+
+// --- stall diagnostics (find where loop() stops) ---
+// Each section's longest time in the current 1 s window is printed in the status line.
+// A loop longer than STALL_MS (or a long gap between two loops) prints a "STALL" line at once.
+enum { SEC_SER, SEC_IMU, SEC_SEND, SEC_INIT, SEC_PRINT, SEC_N };
+const char* const SEC_NAME[SEC_N] = {"serial", "imu", "send", "init", "print"};
+const uint32_t STALL_MS = 50;
+uint32_t secMaxUs[SEC_N];   // longest time per section in this window (us)
+uint32_t secLoopUs[SEC_N];  // time per section in the current loop (us)
+uint32_t loops = 0, gapMaxUs = 0, sendFail = 0, stalls = 0;
+uint32_t worstUs = 0, worstAtMs = 0;
+uint8_t worstSec = SEC_N;   // SEC_N = outside loop() (gap)
+
+void noteSec(uint8_t sec, uint32_t us) {
+  secLoopUs[sec] += us;
+  if (us > secMaxUs[sec]) secMaxUs[sec] = us;
+}
 
 void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
   if (len != sizeof(LedCtrl) || data[0] != PKT_LED_CTRL) return;
@@ -121,8 +176,9 @@ void setupRadio() {
 #endif
   WiFi.mode(WIFI_STA);
   esp_wifi_set_channel(GUN_ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
-  // Low TX power: smaller current spikes on 3V3 (the GY-521 dropped out at full power). 1-3 m is enough.
-  WiFi.setTxPower(WIFI_POWER_5dBm);
+  // Lowest TX power (same as the dongle): smaller current spikes. On battery (3x AA through a 1N4007)
+  // the spikes caused brownout resets (359 in 9 min at 5 dBm). 1-3 m is enough.
+  WiFi.setTxPower(WIFI_POWER_2dBm);
   if (esp_now_init() != ESP_OK) { Serial.println("esp_now_init FAILED"); return; }
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BCAST, 6);
@@ -186,13 +242,16 @@ uint8_t readButtons() {
 void send() {
   pkt.buttons = readButtons();
 #ifndef NO_RADIO
-  esp_now_send(BCAST, (uint8_t*)&pkt, sizeof(pkt));
+  uint32_t t = micros();
+  if (esp_now_send(BCAST, (uint8_t*)&pkt, sizeof(pkt)) != ESP_OK) sendFail++;
+  noteSec(SEC_SEND, micros() - t);
 #endif
   pkt.seq++;
   sent++;
 }
 
 void setup() {
+  setCpuFrequencyMhz(80);   // less current on battery (same as the dongle); 80 MHz is enough for 100 Hz DMP
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, HIGH);   // LEDs always on (tracking markers)
   pinMode(PIN_TRIG, INPUT_PULLUP);
@@ -201,6 +260,7 @@ void setup() {
   Serial.setTxTimeoutMs(0);   // never block when no one reads the USB port (it stalled the whole loop)
   delay(1000);
   Serial.println("Gun start");
+  recordBoot();
 
   pkt.type = PKT_STATE_IMU;
   pkt.quat[0] = 16384;
@@ -215,9 +275,19 @@ void setup() {
 
 void loop() {
   static uint32_t lastSend = 0, lastPrint = 0, lastImu = 0;
+  static uint32_t prevStartUs = 0;
+  uint32_t startUs = micros();
+  uint32_t gapUs = prevStartUs ? startUs - prevStartUs : 0;   // time since the previous loop() began
+  prevStartUs = startUs;
+  if (gapUs > gapMaxUs) gapMaxUs = gapUs;
+  memset(secLoopUs, 0, sizeof(secLoopUs));
+  loops++;
+
   uint32_t now = millis();
   if (lastImu == 0) lastImu = now;   // start the IMU timeout from the first loop
+  uint32_t t0 = micros();
   readSerialCommands();
+  noteSec(SEC_SER, micros() - t0);
 
   // trigger feedback: the LED goes dark for a moment on each press (shows the switch works, no PC needed)
   static bool lastTrig = false;
@@ -232,7 +302,10 @@ void loop() {
   updateLed(now);
 
   if (dmpReady) {
-    if (mpu.dmpGetCurrentFIFOPacket(fifo)) {
+    t0 = micros();
+    bool got = mpu.dmpGetCurrentFIFOPacket(fifo);
+    noteSec(SEC_IMU, micros() - t0);
+    if (got) {
       Quaternion q;
       VectorInt16 a;
       mpu.dmpGetQuaternion(&q, fifo);
@@ -253,16 +326,51 @@ void loop() {
   static uint32_t lastRetry = 0;
   if (!dmpReady && now - lastRetry >= 3000) {   // retry IMU init
     lastRetry = now;
+    t0 = micros();
     dmpReady = setupImu();
+    noteSec(SEC_INIT, micros() - t0);
     lastImu = now;
   }
 
   if (now - lastPrint >= 1000) {
     lastPrint = now;
+    t0 = micros();
     Serial.printf("imu=%s sent/s=%lu q=%d,%d,%d,%d btn=%u trig=%d calib=%d led=%u(%u/%u) cmds=%lu\n", dmpReady ? "OK" : "NG",
                   (unsigned long)sent, pkt.quat[0], pkt.quat[1], pkt.quat[2], pkt.quat[3], pkt.buttons,
                   (pkt.buttons & BTN_TRIGGER) != 0, (pkt.buttons & BTN_CALIB) != 0, ledMode, ledOnMs, ledOffMs,
                   (unsigned long)ledCmds);
+    // max ms per section in the last second; gap = longest time between two loop() starts
+    Serial.printf("  diag up=%lus loops/s=%lu gapMax=%lums serial=%lu imu=%lu send=%lu init=%lu print=%lu sendFail=%lu stalls=%lu worst=%lums(%s @%lus) heap=%lu\n",
+                  (unsigned long)(now / 1000), (unsigned long)loops, (unsigned long)(gapMaxUs / 1000),
+                  (unsigned long)(secMaxUs[SEC_SER] / 1000), (unsigned long)(secMaxUs[SEC_IMU] / 1000),
+                  (unsigned long)(secMaxUs[SEC_SEND] / 1000), (unsigned long)(secMaxUs[SEC_INIT] / 1000),
+                  (unsigned long)(secMaxUs[SEC_PRINT] / 1000), (unsigned long)sendFail, (unsigned long)stalls,
+                  (unsigned long)(worstUs / 1000), worstSec < SEC_N ? SEC_NAME[worstSec] : "gap",
+                  (unsigned long)(worstAtMs / 1000), (unsigned long)ESP.getFreeHeap());
+    Serial.printf("  boot=#%lu reset=%s brownouts=%lu crashes=%lu\n", (unsigned long)bootCount,
+                  resetName(resetReason), (unsigned long)brownouts, (unsigned long)crashes);
     sent = 0;
+    loops = 0; gapMaxUs = 0; sendFail = 0;
+    memset(secMaxUs, 0, sizeof(secMaxUs));
+    noteSec(SEC_PRINT, micros() - t0);   // shows up in the next line
+  }
+
+  // stall check: this loop's own time, and the gap before it (time spent outside loop())
+  uint32_t bodyUs = micros() - startUs;
+  uint32_t longest = bodyUs > gapUs ? bodyUs : gapUs;
+  if (longest >= STALL_MS * 1000) {
+    uint8_t sec = SEC_N;
+    if (bodyUs >= gapUs) {
+      uint32_t m = 0;
+      for (uint8_t i = 0; i < SEC_N; i++) if (secLoopUs[i] > m) { m = secLoopUs[i]; sec = i; }
+    }
+    stalls++;
+    if (longest > worstUs) { worstUs = longest; worstSec = sec; worstAtMs = now; }
+    Serial.printf("STALL %lums in %s at %lus (body=%lums gap=%lums serial=%lu imu=%lu send=%lu init=%lu print=%lu)\n",
+                  (unsigned long)(longest / 1000), sec < SEC_N ? SEC_NAME[sec] : "gap(outside loop)",
+                  (unsigned long)(now / 1000), (unsigned long)(bodyUs / 1000), (unsigned long)(gapUs / 1000),
+                  (unsigned long)(secLoopUs[SEC_SER] / 1000), (unsigned long)(secLoopUs[SEC_IMU] / 1000),
+                  (unsigned long)(secLoopUs[SEC_SEND] / 1000), (unsigned long)(secLoopUs[SEC_INIT] / 1000),
+                  (unsigned long)(secLoopUs[SEC_PRINT] / 1000));
   }
 }
